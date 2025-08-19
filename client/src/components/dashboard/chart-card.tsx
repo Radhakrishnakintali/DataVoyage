@@ -168,33 +168,20 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
   };
 
   return (
-    <Card className="bg-white rounded-lg shadow-sm border border-gray-200 chart-card print-chart">
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex justify-between items-center mb-3">
+    <Card className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 chart-card print-chart h-full">
+      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex justify-between items-start mb-3">
           <div className="flex items-center space-x-2">
-            <GripVertical className="h-4 w-4 text-gray-400 cursor-move drag-handle" />
-            <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+            <GripVertical className="h-5 w-5 text-gray-400 cursor-move drag-handle hover:text-gray-600" />
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
           </div>
           
           <div className="flex items-center space-x-2 no-print">
-            {!globalDateRange && (
-              <Select value={localDateRange} onValueChange={(value: DateRange) => setLocalDateRange(value)}>
-                <SelectTrigger className="w-24 h-8 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="7days">7 days</SelectItem>
-                  <SelectItem value="30days">30 days</SelectItem>
-                  <SelectItem value="90days">90 days</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-            
             <Button
               variant="ghost"
               size="icon"
               onClick={onMaximize}
-              className="h-8 w-8"
+              className="h-8 w-8 hover:bg-gray-100 dark:hover:bg-gray-700"
               title={isMaximized ? "Minimize" : "Maximize"}
             >
               {isMaximized ? <Combine className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
@@ -202,11 +189,15 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-8 w-8 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600"
+                >
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-48 kebab-menu">
                 <DropdownMenuItem onClick={handlePrint}>
                   <span>Print Chart</span>
                 </DropdownMenuItem>
@@ -220,10 +211,26 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
             </DropdownMenu>
           </div>
         </div>
+        
+        {!globalDateRange && !isMaximized && (
+          <div className="flex items-center space-x-2">
+            <Calendar className="h-4 w-4 text-gray-400" />
+            <Select value={localDateRange} onValueChange={(value: DateRange) => setLocalDateRange(value)}>
+              <SelectTrigger className="w-32 h-8 text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7days">Last 7 days</SelectItem>
+                <SelectItem value="30days">Last 30 days</SelectItem>
+                <SelectItem value="90days">Last 90 days</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
       
-      <div className="p-4">
-        <div ref={chartRef}>
+      <div className="p-4 flex-1">
+        <div ref={chartRef} className="h-full">
           {renderChart()}
         </div>
       </div>

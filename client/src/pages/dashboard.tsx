@@ -35,28 +35,28 @@ const chartConfigs: ChartConfig[] = [
 
 const defaultLayouts = {
   lg: [
-    { i: 'sales-trends', x: 0, y: 0, w: 6, h: 4 },
-    { i: 'revenue-category', x: 6, y: 0, w: 6, h: 4 },
-    { i: 'user-growth', x: 0, y: 4, w: 6, h: 4 },
-    { i: 'traffic-sources', x: 6, y: 4, w: 6, h: 4 },
-    { i: 'performance-cost', x: 0, y: 8, w: 6, h: 4 },
-    { i: 'skills-assessment', x: 6, y: 8, w: 6, h: 4 }
+    { i: 'sales-trends', x: 0, y: 0, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'revenue-category', x: 6, y: 0, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'user-growth', x: 0, y: 5, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'traffic-sources', x: 6, y: 5, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'performance-cost', x: 0, y: 10, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'skills-assessment', x: 6, y: 10, w: 6, h: 5, minW: 4, minH: 4 }
   ],
   md: [
-    { i: 'sales-trends', x: 0, y: 0, w: 6, h: 4 },
-    { i: 'revenue-category', x: 6, y: 0, w: 6, h: 4 },
-    { i: 'user-growth', x: 0, y: 4, w: 6, h: 4 },
-    { i: 'traffic-sources', x: 6, y: 4, w: 6, h: 4 },
-    { i: 'performance-cost', x: 0, y: 8, w: 6, h: 4 },
-    { i: 'skills-assessment', x: 6, y: 8, w: 6, h: 4 }
+    { i: 'sales-trends', x: 0, y: 0, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'revenue-category', x: 6, y: 0, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'user-growth', x: 0, y: 5, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'traffic-sources', x: 6, y: 5, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'performance-cost', x: 0, y: 10, w: 6, h: 5, minW: 4, minH: 4 },
+    { i: 'skills-assessment', x: 6, y: 10, w: 6, h: 5, minW: 4, minH: 4 }
   ],
   sm: [
-    { i: 'sales-trends', x: 0, y: 0, w: 12, h: 4 },
-    { i: 'revenue-category', x: 0, y: 4, w: 12, h: 4 },
-    { i: 'user-growth', x: 0, y: 8, w: 12, h: 4 },
-    { i: 'traffic-sources', x: 0, y: 12, w: 12, h: 4 },
-    { i: 'performance-cost', x: 0, y: 16, w: 12, h: 4 },
-    { i: 'skills-assessment', x: 0, y: 20, w: 12, h: 4 }
+    { i: 'sales-trends', x: 0, y: 0, w: 12, h: 5, minW: 8, minH: 4 },
+    { i: 'revenue-category', x: 0, y: 5, w: 12, h: 5, minW: 8, minH: 4 },
+    { i: 'user-growth', x: 0, y: 10, w: 12, h: 5, minW: 8, minH: 4 },
+    { i: 'traffic-sources', x: 0, y: 15, w: 12, h: 5, minW: 8, minH: 4 },
+    { i: 'performance-cost', x: 0, y: 20, w: 12, h: 5, minW: 8, minH: 4 },
+    { i: 'skills-assessment', x: 0, y: 25, w: 12, h: 5, minW: 8, minH: 4 }
   ]
 };
 
@@ -115,15 +115,15 @@ export default function Dashboard() {
           breakpoints={{ lg: 1200, md: 996, sm: 768 }}
           cols={{ lg: 12, md: 12, sm: 12 }}
           rowHeight={60}
-          margin={[24, 24]}
+          margin={[16, 16]}
           containerPadding={[0, 0]}
-          draggle={{ 
-            grid: [1, 1],
-            start: { x: 0, y: 0 },
-            stop: { x: Infinity, y: Infinity }
-          }}
+          compactType="vertical"
+          preventCollision={false}
           resizeHandles={['se']}
           useCSSTransforms={true}
+          isDraggable={true}
+          isResizable={true}
+          autoSize={true}
         >
           {chartConfigs.map((config) => (
             <div key={config.id}>

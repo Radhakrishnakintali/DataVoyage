@@ -2,13 +2,14 @@ import { X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ChartCard } from './chart-card';
+import { DateRange } from '@/hooks/use-chart-data';
 
 interface ChartModalProps {
   isOpen: boolean;
   onClose: () => void;
   chartType: 'line' | 'bar' | 'area' | 'pie' | 'scatter' | 'radar';
   title: string;
-  globalDateRange?: string;
+  globalDateRange?: DateRange;
 }
 
 export function ChartModal({ isOpen, onClose, chartType, title, globalDateRange }: ChartModalProps) {
@@ -30,7 +31,7 @@ export function ChartModal({ isOpen, onClose, chartType, title, globalDateRange 
             title={title}
             onMaximize={onClose}
             isMaximized={true}
-            globalDateRange={globalDateRange as any}
+            globalDateRange={globalDateRange}
           />
         </div>
       </DialogContent>
