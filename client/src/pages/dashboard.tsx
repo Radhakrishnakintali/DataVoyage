@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Responsive, WidthProvider } from 'react-grid-layout';
+import { Box, Container } from '@mui/material';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
 import { StatsOverview } from '@/components/dashboard/stats-overview';
 import { ChartCard } from '@/components/dashboard/chart-card';
@@ -98,14 +99,14 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <Box sx={{ minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
       <DashboardHeader
         globalDateRange={globalDateRange}
         onGlobalDateRangeChange={(value: string) => setGlobalDateRange(value as DateRange)}
         onGlobalPrint={handleGlobalPrint}
       />
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <Container maxWidth="xl" sx={{ py: 3 }}>
         <StatsOverview />
         
         <ResponsiveGridLayout
@@ -136,7 +137,7 @@ export default function Dashboard() {
             </div>
           ))}
         </ResponsiveGridLayout>
-      </main>
+      </Container>
 
       <ChartModal
         isOpen={modalState.isOpen}
@@ -145,6 +146,6 @@ export default function Dashboard() {
         title={modalState.title}
         globalDateRange={globalDateRange}
       />
-    </div>
+    </Box>
   );
 }

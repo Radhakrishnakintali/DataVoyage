@@ -1,54 +1,70 @@
-import { Users, TrendingUp, ShoppingCart, Percent } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, Box, Typography, Grid, Avatar } from '@mui/material';
+import { People, TrendingUp, ShoppingCart, Percent } from '@mui/icons-material';
 import { statsData } from '@/data/mock-data';
 
 const statItems = [
   {
     title: 'Total Users',
     value: statsData.totalUsers.toLocaleString(),
-    icon: Users,
-    bgColor: 'bg-blue-100',
-    iconColor: 'text-blue-600'
+    icon: People,
+    bgColor: '#e3f2fd',
+    iconColor: '#1976d2'
   },
   {
     title: 'Revenue',
     value: `$${statsData.revenue.toLocaleString()}`,
     icon: TrendingUp,
-    bgColor: 'bg-green-100',
-    iconColor: 'text-green-600'
+    bgColor: '#e8f5e8',
+    iconColor: '#2e7d32'
   },
   {
     title: 'Orders',
     value: statsData.orders.toLocaleString(),
     icon: ShoppingCart,
-    bgColor: 'bg-yellow-100',
-    iconColor: 'text-yellow-600'
+    bgColor: '#fff3e0',
+    iconColor: '#f57c00'
   },
   {
     title: 'Conversion',
     value: `${statsData.conversion}%`,
     icon: Percent,
-    bgColor: 'bg-purple-100',
-    iconColor: 'text-purple-600'
+    bgColor: '#f3e5f5',
+    iconColor: '#7b1fa2'
   }
 ];
 
 export function StatsOverview() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <Grid container spacing={3} sx={{ mb: 4 }}>
       {statItems.map((item, index) => (
-        <Card key={index} className="p-6">
-          <div className="flex items-center">
-            <div className={`p-2 ${item.bgColor} rounded-lg`}>
-              <item.icon className={`h-5 w-5 ${item.iconColor}`} />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">{item.title}</p>
-              <p className="text-2xl font-semibold text-gray-900">{item.value}</p>
-            </div>
-          </div>
-        </Card>
+        <Grid item xs={12} sm={6} lg={3} key={index}>
+          <Card sx={{ height: '100%', boxShadow: 1, '&:hover': { boxShadow: 2 } }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" alignItems="center">
+                <Avatar 
+                  sx={{ 
+                    backgroundColor: item.bgColor,
+                    color: item.iconColor,
+                    mr: 2,
+                    width: 48,
+                    height: 48
+                  }}
+                >
+                  <item.icon />
+                </Avatar>
+                <Box>
+                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                    {item.title}
+                  </Typography>
+                  <Typography variant="h5" component="div" fontWeight="bold">
+                    {item.value}
+                  </Typography>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
       ))}
-    </div>
+    </Grid>
   );
 }

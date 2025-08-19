@@ -1,9 +1,25 @@
 import { useState, useRef } from 'react';
-import { MoreVertical, Expand, Combine, GripVertical, Calendar } from 'lucide-react';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { 
+  Card, 
+  CardContent, 
+  CardHeader, 
+  IconButton, 
+  Menu, 
+  MenuItem, 
+  Select, 
+  FormControl, 
+  InputLabel,
+  Box,
+  Typography,
+  Chip
+} from '@mui/material';
+import { 
+  MoreVert, 
+  Fullscreen, 
+  FullscreenExit, 
+  DragIndicator, 
+  DateRange as DateRangeIcon 
+} from '@mui/icons-material';
 import { 
   LineChart, 
   Line, 
@@ -42,10 +58,19 @@ const COLORS = ['hsl(217, 91%, 60%)', 'hsl(142, 76%, 36%)', 'hsl(45, 93%, 47%)',
 
 export function ChartCard({ chartType, title, onMaximize, isMaximized = false, globalDateRange }: ChartCardProps) {
   const [localDateRange, setLocalDateRange] = useState<DateRange>('7days');
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   
   const effectiveDateRange = globalDateRange || localDateRange;
   const { data, isLoading } = useChartData(chartType, effectiveDateRange);
+
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
 
   const handlePrint = () => {
     const chartId = `chart-${chartType}-${Date.now()}`;
@@ -53,22 +78,45 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
       chartRef.current.id = chartId;
       printChart(chartId, title);
     }
+    handleMenuClose();
   };
 
   const handleDownloadCSV = () => {
     exportToCSV(data, `${title.toLowerCase().replace(/\s+/g, '-')}-${effectiveDateRange}`);
+    handleMenuClose();
   };
 
   const handleDownloadExcel = () => {
     exportToExcel(data, `${title.toLowerCase().replace(/\s+/g, '-')}-${effectiveDateRange}`);
+    handleMenuClose();
   };
 
   const renderChart = () => {
     if (isLoading) {
       return (
-        <div className="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        </div>
+        <Box 
+          display="flex" 
+          justifyContent="center" 
+          alignItems="center" 
+          height={isMaximized ? 400 : 256}
+          sx={{ backgroundColor: 'action.hover', borderRadius: 1 }}
+        >
+          <Box 
+            sx={{
+              width: 32,
+              height: 32,
+              border: '3px solid',
+              borderColor: 'primary.main',
+              borderTopColor: 'transparent',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite',
+              '@keyframes spin': {
+                '0%': { transform: 'rotate(0deg)' },
+                '100%': { transform: 'rotate(360deg)' }
+              }
+            }}
+          />
+        </Box>
       );
     }
 
@@ -168,72 +216,95 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
   };
 
   return (
-    <Card className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 chart-card print-chart h-full">
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex justify-between items-start mb-3">
-          <div className="flex items-center space-x-2">
-            <GripVertical className="h-5 w-5 text-gray-400 cursor-move drag-handle hover:text-gray-600" />
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
-          </div>
-          
-          <div className="flex items-center space-x-2 no-print">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onMaximize}
-              className="h-8 w-8 hover:bg-gray-100 dark:hover:bg-gray-700"
-              title={isMaximized ? "Minimize" : "Maximize"}
-            >
-              {isMaximized ? <Combine className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
-            </Button>
+    <Card 
+      sx={{ 
+        height: '100%', 
+        display: 'flex', 
+        flexDirection: 'column',
+        boxShadow: 2,
+        '&:hover': { boxShadow: 3 }
+      }}
+      className="print-chart"
+    >
+      <CardHeader 
+        sx={{ pb: 1 }}
+        title={
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Box display="flex" alignItems="center" gap={1}>
+              <DragIndicator 
+                sx={{ 
+                  color: 'text.secondary', 
+                  cursor: 'move',
+                  '&:hover': { color: 'text.primary' }
+                }} 
+                className="drag-handle"
+              />
+              <Typography variant="h6" component="h3">
+                {title}
+              </Typography>
+            </Box>
             
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-8 w-8 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600"
+            <Box display="flex" alignItems="center" gap={1} className="no-print">
+              <IconButton
+                onClick={onMaximize}
+                size="small"
+                title={isMaximized ? "Minimize" : "Maximize"}
+              >
+                {isMaximized ? <FullscreenExit /> : <Fullscreen />}
+              </IconButton>
+              
+              <IconButton
+                onClick={handleMenuClick}
+                size="small"
+                sx={{ 
+                  border: 1, 
+                  borderColor: 'divider',
+                  '&:hover': { backgroundColor: 'action.hover' }
+                }}
+              >
+                <MoreVert />
+              </IconButton>
+              
+              <Menu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleMenuClose}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+              >
+                <MenuItem onClick={handlePrint}>Print Chart</MenuItem>
+                <MenuItem onClick={handleDownloadCSV}>Download CSV</MenuItem>
+                <MenuItem onClick={handleDownloadExcel}>Download Excel</MenuItem>
+              </Menu>
+            </Box>
+          </Box>
+        }
+        subheader={
+          !globalDateRange && !isMaximized && (
+            <Box display="flex" alignItems="center" gap={1} mt={1}>
+              <DateRangeIcon sx={{ color: 'text.secondary', fontSize: 16 }} />
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <Select
+                  value={localDateRange}
+                  onChange={(e) => setLocalDateRange(e.target.value as DateRange)}
+                  variant="outlined"
+                  size="small"
                 >
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 kebab-menu">
-                <DropdownMenuItem onClick={handlePrint}>
-                  <span>Print Chart</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleDownloadCSV}>
-                  <span>Download CSV</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleDownloadExcel}>
-                  <span>Download Excel</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-        
-        {!globalDateRange && !isMaximized && (
-          <div className="flex items-center space-x-2">
-            <Calendar className="h-4 w-4 text-gray-400" />
-            <Select value={localDateRange} onValueChange={(value: DateRange) => setLocalDateRange(value)}>
-              <SelectTrigger className="w-32 h-8 text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7days">Last 7 days</SelectItem>
-                <SelectItem value="30days">Last 30 days</SelectItem>
-                <SelectItem value="90days">Last 90 days</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-      </div>
+                  <MenuItem value="7days">Last 7 days</MenuItem>
+                  <MenuItem value="30days">Last 30 days</MenuItem>
+                  <MenuItem value="90days">Last 90 days</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+          )
+        }
+      />
       
-      <div className="p-4 flex-1">
-        <div ref={chartRef} className="h-full">
+      <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', p: 2 }}>
+        <Box ref={chartRef} sx={{ flexGrow: 1, minHeight: 0 }}>
           {renderChart()}
-        </div>
-      </div>
+        </Box>
+      </CardContent>
     </Card>
   );
 }
