@@ -11,15 +11,20 @@ import {
   InputLabel,
   Box,
   Typography,
-  Chip
+  Chip,
+  TextField
 } from '@mui/material';
 import { 
   MoreVert, 
   Fullscreen, 
   FullscreenExit, 
   DragIndicator, 
-  DateRange as DateRangeIcon 
+  DateRange as DateRangeIcon,
+  CalendarToday 
 } from '@mui/icons-material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { 
   LineChart, 
   Line, 
@@ -59,6 +64,8 @@ const COLORS = ['hsl(217, 91%, 60%)', 'hsl(142, 76%, 36%)', 'hsl(45, 93%, 47%)',
 export function ChartCard({ chartType, title, onMaximize, isMaximized = false, globalDateRange }: ChartCardProps) {
   const [localDateRange, setLocalDateRange] = useState<DateRange>('7days');
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [startDate, setStartDate] = useState<Date | null>(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000));
+  const [endDate, setEndDate] = useState<Date | null>(new Date());
   const chartRef = useRef<HTMLDivElement>(null);
   
   const effectiveDateRange = globalDateRange || localDateRange;
@@ -282,20 +289,56 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
         </Box>
         
         {!globalDateRange && !isMaximized && (
-          <Box display="flex" alignItems="center" gap={1} mt={2}>
-            <DateRangeIcon sx={{ color: 'text.secondary', fontSize: 16 }} />
-            <FormControl size="small" sx={{ minWidth: 120 }}>
-              <Select
-                value={localDateRange}
-                onChange={(e) => setLocalDateRange(e.target.value as DateRange)}
-                variant="outlined"
-                size="small"
-              >
-                <MenuItem value="7days">Last 7 days</MenuItem>
-                <MenuItem value="30days">Last 30 days</MenuItem>
-                <MenuItem value="90days">Last 90 days</MenuItem>
-              </Select>
-            </FormControl>
+          <Box display="flex" alignItems="center" flexWrap="wrap" gap={1} mt={2}>
+            <CalendarToday sx={{ color: 'text.secondary', fontSize: 16 }} />
+            
+            <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+              <LocalizationProvider dateAdapter={AdapterDateFns}>
+                <DatePicker
+                  label="Start Date"
+                  value={startDate}
+                  onChange={(newValue) => setStartDate(newValue)}
+                  slotProps={{
+                    textField: {
+                      size: 'small',
+                      sx: { minWidth: 140 }
+                    }
+                  }}
+                />
+                <DatePicker
+                  label="End Date"
+                  value={endDate}
+                  onChange={(newValue) => setEndDate(newValue)}
+                  slotProps={{
+                    textField: {
+                      size: 'small',
+                      sx: { minWidth: 140 }
+                    }
+                  }}
+                />
+              </LocalizationProvider>
+              
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <Select
+                  value={localDateRange}
+                  onChange={(e) => {
+                    const range = e.target.value as DateRange;
+                    setLocalDateRange(range);
+                    const now = new Date();
+                    const days = range === '7days' ? 7 : range === '30days' ? 30 : 90;
+                    setStartDate(new Date(now.getTime() - days * 24 * 60 * 60 * 1000));
+                    setEndDate(now);
+                  }}
+                  variant="outlined"
+                  size="small"
+                  displayEmpty
+                >
+                  <MenuItem value="7days">Last 7 days</MenuItem>
+                  <MenuItem value="30days">Last 30 days</MenuItem>
+                  <MenuItem value="90days">Last 90 days</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
           </Box>
         )}
       </Box>
