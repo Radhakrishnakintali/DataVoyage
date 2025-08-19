@@ -1,0 +1,150 @@
+import { useState } from 'react';
+import { Responsive, WidthProvider } from 'react-grid-layout';
+import { DashboardHeader } from '@/components/dashboard/dashboard-header';
+import { StatsOverview } from '@/components/dashboard/stats-overview';
+import { ChartCard } from '@/components/dashboard/chart-card';
+import { ChartModal } from '@/components/dashboard/chart-modal';
+import { DateRange } from '@/hooks/use-chart-data';
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
+
+const ResponsiveGridLayout = WidthProvider(Responsive);
+
+interface LayoutItem {
+  i: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface ChartConfig {
+  id: string;
+  type: 'line' | 'bar' | 'area' | 'pie' | 'scatter' | 'radar';
+  title: string;
+}
+
+const chartConfigs: ChartConfig[] = [
+  { id: 'sales-trends', type: 'line', title: 'Sales Trends' },
+  { id: 'revenue-category', type: 'bar', title: 'Revenue by Category' },
+  { id: 'user-growth', type: 'area', title: 'User Growth' },
+  { id: 'traffic-sources', type: 'pie', title: 'Traffic Sources' },
+  { id: 'performance-cost', type: 'scatter', title: 'Performance vs Cost' },
+  { id: 'skills-assessment', type: 'radar', title: 'Skills Assessment' }
+];
+
+const defaultLayouts = {
+  lg: [
+    { i: 'sales-trends', x: 0, y: 0, w: 6, h: 4 },
+    { i: 'revenue-category', x: 6, y: 0, w: 6, h: 4 },
+    { i: 'user-growth', x: 0, y: 4, w: 6, h: 4 },
+    { i: 'traffic-sources', x: 6, y: 4, w: 6, h: 4 },
+    { i: 'performance-cost', x: 0, y: 8, w: 6, h: 4 },
+    { i: 'skills-assessment', x: 6, y: 8, w: 6, h: 4 }
+  ],
+  md: [
+    { i: 'sales-trends', x: 0, y: 0, w: 6, h: 4 },
+    { i: 'revenue-category', x: 6, y: 0, w: 6, h: 4 },
+    { i: 'user-growth', x: 0, y: 4, w: 6, h: 4 },
+    { i: 'traffic-sources', x: 6, y: 4, w: 6, h: 4 },
+    { i: 'performance-cost', x: 0, y: 8, w: 6, h: 4 },
+    { i: 'skills-assessment', x: 6, y: 8, w: 6, h: 4 }
+  ],
+  sm: [
+    { i: 'sales-trends', x: 0, y: 0, w: 12, h: 4 },
+    { i: 'revenue-category', x: 0, y: 4, w: 12, h: 4 },
+    { i: 'user-growth', x: 0, y: 8, w: 12, h: 4 },
+    { i: 'traffic-sources', x: 0, y: 12, w: 12, h: 4 },
+    { i: 'performance-cost', x: 0, y: 16, w: 12, h: 4 },
+    { i: 'skills-assessment', x: 0, y: 20, w: 12, h: 4 }
+  ]
+};
+
+export default function Dashboard() {
+  const [globalDateRange, setGlobalDateRange] = useState<DateRange>('7days');
+  const [layouts, setLayouts] = useState(defaultLayouts);
+  const [modalState, setModalState] = useState<{
+    isOpen: boolean;
+    chartType: 'line' | 'bar' | 'area' | 'pie' | 'scatter' | 'radar';
+    title: string;
+  }>({
+    isOpen: false,
+    chartType: 'line',
+    title: ''
+  });
+
+  const handleGlobalPrint = () => {
+    window.print();
+  };
+
+  const handleMaximize = (chartType: 'line' | 'bar' | 'area' | 'pie' | 'scatter' | 'radar', title: string) => {
+    setModalState({
+      isOpen: true,
+      chartType,
+      title
+    });
+  };
+
+  const handleCloseModal = () => {
+    setModalState({
+      isOpen: false,
+      chartType: 'line',
+      title: ''
+    });
+  };
+
+  const onLayoutChange = (layout: LayoutItem[], layouts: any) => {
+    setLayouts(layouts);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <DashboardHeader
+        globalDateRange={globalDateRange}
+        onGlobalDateRangeChange={(value: string) => setGlobalDateRange(value as DateRange)}
+        onGlobalPrint={handleGlobalPrint}
+      />
+      
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <StatsOverview />
+        
+        <ResponsiveGridLayout
+          className="layout"
+          layouts={layouts}
+          onLayoutChange={onLayoutChange}
+          breakpoints={{ lg: 1200, md: 996, sm: 768 }}
+          cols={{ lg: 12, md: 12, sm: 12 }}
+          rowHeight={60}
+          margin={[24, 24]}
+          containerPadding={[0, 0]}
+          draggle={{ 
+            grid: [1, 1],
+            start: { x: 0, y: 0 },
+            stop: { x: Infinity, y: Infinity }
+          }}
+          resizeHandles={['se']}
+          useCSSTransforms={true}
+        >
+          {chartConfigs.map((config) => (
+            <div key={config.id}>
+              <ChartCard
+                chartType={config.type}
+                title={config.title}
+                onMaximize={() => handleMaximize(config.type, config.title)}
+                globalDateRange={globalDateRange}
+              />
+            </div>
+          ))}
+        </ResponsiveGridLayout>
+      </main>
+
+      <ChartModal
+        isOpen={modalState.isOpen}
+        onClose={handleCloseModal}
+        chartType={modalState.chartType}
+        title={modalState.title}
+        globalDateRange={globalDateRange}
+      />
+    </div>
+  );
+}
