@@ -149,6 +149,26 @@
     display: flex;
     flex-direction: column;
   }
+
+  /* Ensure buttons are clickable and not blocked by grid layout */
+  .no-print {
+    position: relative;
+    z-index: 100 !important;
+    pointer-events: auto !important;
+  }
+
+  .no-print button {
+    pointer-events: auto !important;
+    z-index: 101 !important;
+    position: relative;
+  }
+
+  /* Drag handle specific styles */
+  .drag-handle {
+    cursor: move !important;
+    user-select: none;
+    pointer-events: auto !important;
+  }
 }
 
 @media print {
