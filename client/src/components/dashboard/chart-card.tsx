@@ -293,31 +293,6 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
             <CalendarToday sx={{ color: 'text.secondary', fontSize: 16 }} />
             
             <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
-              <LocalizationProvider dateAdapter={AdapterDateFns}>
-                <DatePicker
-                  label="Start Date"
-                  value={startDate}
-                  onChange={(newValue) => setStartDate(newValue)}
-                  slotProps={{
-                    textField: {
-                      size: 'small',
-                      sx: { minWidth: 140 }
-                    }
-                  }}
-                />
-                <DatePicker
-                  label="End Date"
-                  value={endDate}
-                  onChange={(newValue) => setEndDate(newValue)}
-                  slotProps={{
-                    textField: {
-                      size: 'small',
-                      sx: { minWidth: 140 }
-                    }
-                  }}
-                />
-              </LocalizationProvider>
-              
               <FormControl size="small" sx={{ minWidth: 120 }}>
                 <Select
                   value={localDateRange}
