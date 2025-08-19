@@ -35,36 +35,38 @@ const statItems = [
 
 export function StatsOverview() {
   return (
-    <Grid container spacing={3} sx={{ mb: 4 }}>
-      {statItems.map((item, index) => (
-        <Grid item xs={12} sm={6} lg={3} key={index}>
-          <Card sx={{ height: '100%', boxShadow: 1, '&:hover': { boxShadow: 2 } }}>
-            <CardContent sx={{ p: 3 }}>
-              <Box display="flex" alignItems="center">
-                <Avatar 
-                  sx={{ 
-                    backgroundColor: item.bgColor,
-                    color: item.iconColor,
-                    mr: 2,
-                    width: 48,
-                    height: 48
-                  }}
-                >
-                  <item.icon />
-                </Avatar>
-                <Box>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
-                    {item.title}
-                  </Typography>
-                  <Typography variant="h5" component="div" fontWeight="bold">
-                    {item.value}
-                  </Typography>
+    <Box sx={{ mb: 4 }}>
+      <Grid container spacing={3}>
+        {statItems.map((item, index) => (
+          <Grid key={index} size={{ xs: 12, sm: 6, lg: 3 }}>
+            <Card sx={{ height: '100%', boxShadow: 1, '&:hover': { boxShadow: 2 } }}>
+              <CardContent sx={{ p: 3 }}>
+                <Box display="flex" alignItems="center">
+                  <Avatar 
+                    sx={{ 
+                      backgroundColor: item.bgColor,
+                      color: item.iconColor,
+                      mr: 2,
+                      width: 48,
+                      height: 48
+                    }}
+                  >
+                    <item.icon />
+                  </Avatar>
+                  <Box>
+                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                      {item.title}
+                    </Typography>
+                    <Typography variant="h5" component="div" fontWeight="bold">
+                      {item.value}
+                    </Typography>
+                  </Box>
                 </Box>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-      ))}
-    </Grid>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+    </Box>
   );
 }
