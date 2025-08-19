@@ -153,14 +153,15 @@
   /* Ensure buttons are clickable and not blocked by grid layout */
   .no-print {
     position: relative;
-    z-index: 100 !important;
+    z-index: 1000 !important;
     pointer-events: auto !important;
   }
 
   .no-print button {
     pointer-events: auto !important;
-    z-index: 101 !important;
+    z-index: 1001 !important;
     position: relative;
+    cursor: pointer !important;
   }
 
   /* Drag handle specific styles */
@@ -168,6 +169,18 @@
     cursor: move !important;
     user-select: none;
     pointer-events: auto !important;
+    z-index: 999 !important;
+  }
+
+  /* Fix react-grid-layout interference */
+  .react-grid-item {
+    pointer-events: auto;
+  }
+
+  /* Ensure Material-UI buttons are always clickable */
+  .MuiIconButton-root {
+    pointer-events: auto !important;
+    z-index: 1000 !important;
   }
 }
 

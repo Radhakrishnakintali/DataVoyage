@@ -72,6 +72,8 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
   const { data, isLoading } = useChartData(chartType, effectiveDateRange);
 
   const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
     console.log('Menu clicked!');
     setAnchorEl(event.currentTarget);
   };
@@ -81,7 +83,9 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
     setAnchorEl(null);
   };
 
-  const handleMaximizeClick = () => {
+  const handleMaximizeClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
     console.log('Maximize clicked!', title);
     onMaximize();
   };
@@ -258,29 +262,25 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
           
           <Box display="flex" alignItems="center" gap={1} className="no-print">
             <IconButton
-              onClick={(e) => {
-                e.stopPropagation();
-                handleMaximizeClick();
-              }}
+              onClick={handleMaximizeClick}
               size="small"
               title={isMaximized ? "Minimize" : "Maximize"}
               sx={{ 
-                '&:hover': { backgroundColor: 'action.hover' }
+                '&:hover': { backgroundColor: 'action.hover' },
+                zIndex: 1000
               }}
             >
               {isMaximized ? <FullscreenExit /> : <Fullscreen />}
             </IconButton>
             
             <IconButton
-              onClick={(e) => {
-                e.stopPropagation();
-                handleMenuClick(e);
-              }}
+              onClick={handleMenuClick}
               size="small"
               sx={{ 
                 border: 1, 
                 borderColor: 'divider',
-                '&:hover': { backgroundColor: 'action.hover' }
+                '&:hover': { backgroundColor: 'action.hover' },
+                zIndex: 1000
               }}
             >
               <MoreVert />
@@ -288,7 +288,7 @@ export function ChartCard({ chartType, title, onMaximize, isMaximized = false, g
           </Box>
         </Box>
         
-        {!globalDateRange && !isMaximized && (
+        {!isMaximized && (
           <Box display="flex" alignItems="center" flexWrap="wrap" gap={1} mt={2}>
             <CalendarToday sx={{ color: 'text.secondary', fontSize: 16 }} />
             
